@@ -1,6 +1,7 @@
 # ------------------------ FILL HERE ----------------------------------
 from simpleai.search import astar, SearchProblem
 
+
 class RushHour(SearchProblem):
     def __init__(self, initial_state):
         self.initial_state = initial_state
@@ -15,7 +16,7 @@ class RushHour(SearchProblem):
             head = info["cells"][0]
             tail = info["cells"][info["len"] - 1]
 
-            # 오른쪽 또는 아래쪽으로 이동
+            # move forward (right / down)
             distance = 1
             pos = tail + direction
             while self.is_inside(pos) and board[tuple(pos)] == 0:
@@ -23,7 +24,7 @@ class RushHour(SearchProblem):
                 distance += 1
                 pos = pos + direction
 
-            # 왼쪽 또는 위쪽으로 이동
+            # move backward (left / up)
             distance = -1
             pos = head - direction
             while self.is_inside(pos) and board[tuple(pos)] == 0:
@@ -42,14 +43,10 @@ class RushHour(SearchProblem):
         car = car_idx[car_id]
         info = car_info[car]
 
-        # 자동차가 있던 칸을 비움
         for cell in info["cells"]:
             board[tuple(cell)] = 0
-
-        # 이동한 위치에 자동차를 배치
         for cell in info["cells"]:
-            new_cell = cell + info["direction"] * distance
-            board[tuple(new_cell)] = car
+            board[tuple(cell + info["direction"] * distance)] = car
 
         return encode_board(board)
 
@@ -61,6 +58,7 @@ class RushHour(SearchProblem):
     def cost(self, state, action, state2):
         return 1
 
+    # 1 (red car must move) + number of cars blocking the red car
     def heuristic(self, state):
         board, car_info = decode_board(state)
         red = car_info[red_car]
@@ -365,7 +363,7 @@ while running:
                 # 버튼이 클릭되었을 때
                 current_state_str = encode_board(state)
                 problem = RushHour(current_state_str)
-                result = astar(problem)
+                result = astar(problem, graph_search=True)
                 solution_actions = result.path()
                 if len(solution_actions) > 1:
                     next_action = solution_actions[1][0]
